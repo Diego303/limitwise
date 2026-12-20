@@ -3,13 +3,13 @@
 Diario de a bordo del proyecto: por dónde vamos y qué toca después.
 El diseño completo está en [`master-guide.md`](master-guide.md). Lo aprendido en cada fase se apunta en [`notes/`](notes/).
 
-**Cómo trabajamos:** tú pides ayuda con un paso → Claude explica qué vamos a hacer y por qué → lo escribimos juntos → lo ejecutas tú y miras el resultado → lo apuntamos aquí.
+**Cómo trabajamos:** Claude explica qué vamos a hacer y por qué → Claude escribe el código para acelerar → tú lo revisas y lo entiendes → lo ejecutas tú y miras el resultado → lo apuntamos aquí.
 
 ---
 
 ## Dónde estamos
 
-> **Fase 0 · Esqueleto**, paso **0.0 · Preparar el repo** (sin empezar).
+> **Fase 0 · Esqueleto: terminada.** Siguiente: **Fase 1 · Modelo de ML** (por empezar).
 
 Leyenda: ✅ hecho · 🔄 en curso · ⬜ pendiente
 
@@ -19,7 +19,7 @@ Leyenda: ✅ hecho · 🔄 en curso · ⬜ pendiente
 
 | Fase | Qué construimos | Al terminar puedo… | Estado |
 |---|---|---|---|
-| **0 · Esqueleto** | Workspace Python, calidad de código, Postgres y MLflow | Pasar los tests y abrir MLflow en el navegador | 🔄 |
+| **0 · Esqueleto** | Workspace Python, calidad de código, Postgres y MLflow | Pasar los tests y abrir MLflow en el navegador | ✅ |
 | **1 · Modelo de ML** | El modelo que estima la probabilidad de impago (PD) | Ver los entrenamientos comparados y un modelo `champion` | ⬜ |
 | **2 · Motor de reglas** | La política de riesgos como código determinista | Saber qué decisiones permite la política para cada caso | ⬜ |
 | **3 · seed + fin-mcp** | Datos sintéticos y el primer servidor MCP (cálculos y modelo) | Puntuar la solicitud SOL-0042 desde un cliente MCP | ⬜ |
@@ -33,17 +33,19 @@ Leyenda: ✅ hecho · 🔄 en curso · ⬜ pendiente
 
 ---
 
-## Fase 0 · Esqueleto 🔄
+## Fase 0 · Esqueleto ✅
 
 **Objetivo:** tener la base sobre la que se construye todo lo demás.
 
 | Paso | Qué hacemos | Estado |
 |---|---|---|
-| 0.0 | **Preparar el repo:** ignorar `TMP/`, actualizar el orden de fases en `CLAUDE.md`, revisar el autor de git y primer commit en `develop` | ⬜ |
-| 0.1 | **Workspace de Python:** `uv`, ruff, mypy y pytest, más el primer paquete (`contracts`) con su primera función y sus tests | ⬜ |
-| 0.2 | **Postgres:** contenedor, bases de datos, roles con contraseña y permisos mínimos | ⬜ |
-| 0.3 | **MLflow:** servidor con sus datos en Postgres y sus ficheros en un volumen | ⬜ |
-| 0.4 | **Cierre:** notas de la fase y marcarla como hecha (commit, push y PR a `main` los haces tú) | ⬜ |
+| 0.0 | **Preparar el repo:** ignorar `TMP/`, actualizar el orden de fases en `CLAUDE.md`, revisar el autor de git y primer commit en `develop` | ✅ |
+| 0.1 | **Workspace de Python:** `uv`, ruff, mypy y pytest, más el primer paquete (`contracts`) con su primera función y sus tests | ✅ |
+| 0.2 | **Postgres:** contenedor, bases de datos, roles con contraseña y permisos mínimos | ✅ |
+| 0.3 | **MLflow:** servidor con sus datos en Postgres y sus ficheros en un volumen | ✅ |
+| 0.4 | **Cierre:** notas de la fase y marcarla como hecha (commit, push y PR a `main` los haces tú) | ✅ |
+
+Lo aprendido y las desviaciones de la guía están en [`notes/fase-0.md`](notes/fase-0.md).
 
 **Qué aprendo:** qué es un workspace de `uv`, el layout `src/`, el tipado estricto, cómo arranca Postgres en Docker, roles y permisos de base de datos y cómo guarda MLflow sus datos.
 
@@ -54,6 +56,11 @@ Leyenda: ✅ hecho · 🔄 en curso · ⬜ pendiente
 
 **Registro:**
 - *2026-12-20* · Análisis del repo y de la guía maestra. Decisiones D1–D3. Creado este journal.
+- *2026-12-20* · Paso 0.0 hecho: `TMP/` ignorado, fases 3 y 5 reordenadas, trabajo siempre sobre `develop`, regla de modelos y coste en `CLAUDE.md`, primer commit (`f897fdd`).
+- *2026-12-20* · Paso 0.1 hecho: workspace `uv` con ruff, mypy (strict) y pytest, paquete `contracts` con `catch()` y 4 tests en verde.
+- *2026-12-20* · Paso 0.2 hecho: `compose.yaml` con Postgres 17 + pgvector, `scripts/gen-env.sh` para generar `.env`, y tres SQL de arranque (`01-roles`, `02-databases`, `03-app`) con 7 roles, 3 bases de datos y permisos por defecto verificados.
+- *2026-12-20* · Paso 0.3 hecho: MLflow 3.18.2 en Docker (backend en Postgres, artefactos en volumen) y `scripts/fase0_smoke_mlflow.py`, que guarda un run completo.
+- *2026-12-20* · Paso 0.4 hecho: notas en `notes/fase-0.md` y fase 0 marcada en `CLAUDE.md`. **Fase 0 terminada.**
 
 ---
 
@@ -170,6 +177,6 @@ Leyenda: ✅ hecho · 🔄 en curso · ⬜ pendiente
 
 ## Siguientes pasos
 
-1. **Paso 0.0:** preparar el repo (ignorar `TMP/`, ordenar las fases, revisar el autor de git y primer commit en `develop`).
-2. **Paso 0.1:** montar el workspace de Python y escribir juntos la primera función con sus tests.
-3. **Paso 0.2:** levantar Postgres y entender sus roles y permisos.
+1. **Antes de empezar la fase 1:** decidir juntos las cuestiones de la lista "Por decidir" de la fase 1 (sobre todo dónde vive el motor de reglas).
+2. **Paso 1.0:** descargar el dataset de UCI y pasarlo a euros (`prepare`).
+3. **Paso 1.1:** exploración rápida de los datos (tasa de impago, distribuciones).

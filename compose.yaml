@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta en .env}
+      # Contraseñas de los roles: las lee el SQL de arranque con \getenv
+      MLFLOW_DB_PASSWORD: ${MLFLOW_DB_PASSWORD:?falta en .env}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?falta en .env}
+      BANK_MCP_DB_PASSWORD: ${BANK_MCP_DB_PASSWORD:?falta en .env}
+      FIN_MCP_DB_PASSWORD: ${FIN_MCP_DB_PASSWORD:?falta en .env}
+      RAG_MCP_DB_PASSWORD: ${RAG_MCP_DB_PASSWORD:?falta en .env}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?falta en .env}
+      SEED_DB_PASSWORD: ${SEED_DB_PASSWORD:?falta en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 10
+
+  mlflow:
+    build: ./infra/mlflow
+    ports:
+      - "127.0.0.1:5000:5000"
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=postgresql+psycopg2://mlflow:${MLFLOW_DB_PASSWORD:?falta en .env}@postgres:5432/mlflow
+      - --artifacts-destination=/mlartifacts
+      - --serve-artifacts
+    volumes:
+      - mlartifacts:/mlartifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  pgdata:
+  mlartifacts:
