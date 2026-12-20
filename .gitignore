@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.keys
+*.pem
+
+# Data and ML artefacts (data/ is kept, its contents are not)
+data/*
+!data/.gitkeep
+mlruns/
+mlartifacts/
+*.parquet
+*.joblib
+
+# Local temporary resources (never versioned)
+TMP/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
